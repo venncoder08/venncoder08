@@ -1,8 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
-  motion, useMotionValue, useSpring, useScroll, useInView, animate, useTransform,
+  motion, AnimatePresence, useMotionValue, useSpring, useScroll, useInView, animate, useTransform,
 } from 'motion/react'
 import Lenis from 'lenis'
+
+export function ThemeToggle() {
+  const root = document.documentElement
+  const [theme, setTheme] = useState(root.dataset.theme || 'dark')
+
+  const toggle = (e) => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    const apply = () => {
+      root.dataset.theme = next
+      try { localStorage.setItem('theme', next) } catch { /* storage blocked */ }
+      setTheme(next)
+    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!document.startViewTransition || reduced) return apply()
+    const r = e.currentTarget.getBoundingClientRect()
+    root.style.setProperty('--vt-x', `${r.left + r.width / 2}px`)
+    root.style.setProperty('--vt-y', `${r.top + r.height / 2}px`)
+    // The theme is already applied if the animation gets interrupted (e.g. by a resize).
+    document.startViewTransition(() => flushSync(apply)).ready.catch(() => {})
+  }
+
+  return (
+    <button
+      onClick={toggle}
+      aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+      className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-accent-strong transition hover:bg-fg/10"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.svg
+          key={theme}
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          initial={{ rotate: -90, scale: 0, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          exit={{ rotate: 90, scale: 0, opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          {theme === 'dark' ? (
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="currentColor" />
+          ) : (
+            <>
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </>
+          )}
+        </motion.svg>
+      </AnimatePresence>
+    </button>
+  )
+}
 
 export function useSmoothScroll() {
   useEffect(() => {
@@ -94,14 +149,14 @@ export function Preloader({ onDone }) {
       className="fixed inset-0 z-[90] flex flex-col justify-between bg-ink p-8 md:p-12"
       exit={{ y: '-100%', transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] } }}
     >
-      <div className="font-mono text-sm text-white/50">PORTFOLIO — {new Date().getFullYear()}</div>
+      <div className="font-mono text-sm text-fg/50">PORTFOLIO — {new Date().getFullYear()}</div>
       <div className="flex items-end justify-between">
         <div className="overflow-hidden">
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-2xl text-white/80 md:text-4xl"
+            className="text-2xl text-fg/80 md:text-4xl"
           >
             Loading experience
           </motion.div>
@@ -109,7 +164,7 @@ export function Preloader({ onDone }) {
         <div className="text-gradient text-7xl font-bold tabular-nums md:text-[10rem] leading-none">{count}%</div>
       </div>
       <motion.div
-        className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-violet to-azure"
+        className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-grad-a to-grad-b"
         style={{ width: `${count}%` }}
       />
     </motion.div>
@@ -122,7 +177,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed left-0 right-0 top-0 z-[70] h-[3px] origin-left bg-gradient-to-r from-violet via-azure to-cyan-400"
+      className="fixed left-0 right-0 top-0 z-[70] h-[3px] origin-left bg-gradient-to-r from-grad-a to-grad-b"
     />
   )
 }
@@ -135,17 +190,17 @@ export function Background() {
       <div className="grid-bg absolute inset-0" />
       <motion.div style={{ rotate }} className="absolute inset-0">
         <motion.div
-          className="absolute -left-40 -top-40 h-[40rem] w-[40rem] rounded-full bg-violet/30 blur-[120px]"
+          className="absolute -left-40 -top-40 h-[40rem] w-[40rem] rounded-full bg-blob-1/30 blur-[120px]"
           animate={{ x: [0, 120, -60, 0], y: [0, 80, 140, 0] }}
           transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute -right-40 top-1/3 h-[36rem] w-[36rem] rounded-full bg-azure/25 blur-[120px]"
+          className="absolute -right-40 top-1/3 h-[36rem] w-[36rem] rounded-full bg-blob-2/25 blur-[120px]"
           animate={{ x: [0, -140, 40, 0], y: [0, -100, 60, 0] }}
           transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute bottom-[-10rem] left-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-500/15 blur-[120px]"
+          className="absolute bottom-[-10rem] left-1/3 h-[30rem] w-[30rem] rounded-full bg-blob-3/15 blur-[120px]"
           animate={{ x: [0, 80, -120, 0], y: [0, -60, 20, 0] }}
           transition={{ duration: 30, repeat: Infinity, ease: 'easeInOut' }}
         />
@@ -210,7 +265,7 @@ export function Marquee({ items, reverse = false }) {
         transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
       >
         {row.map((t, i) => (
-          <span key={i} className="flex items-center gap-12 whitespace-nowrap text-4xl font-bold text-white/15 md:text-7xl">
+          <span key={i} className="flex items-center gap-12 whitespace-nowrap text-4xl font-bold text-fg/15 md:text-7xl">
             {t} <span className="text-gradient">✦</span>
           </span>
         ))}

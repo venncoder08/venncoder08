@@ -3,14 +3,45 @@
 @theme {
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --color-ink: #07060b;
-  --color-violet: #6a11cb;
-  --color-azure: #2575fc;
+
+  --color-ink: #0b0e11;
+  --color-fg: #eaecef;
+  --color-accent: #f0b90b;
+  --color-accent-strong: #f0b90b;
+  --color-on-accent: #1e2329;
+  --color-grad-a: #fcd535;
+  --color-grad-b: #f0960b;
+  --color-blob-1: #474d57;
+  --color-blob-2: #f0b90b;
+  --color-blob-3: #5e6673;
+}
+
+:root {
+  --tg-1: #f0b90b;
+  --tg-2: #fcd535;
+  --tg-3: #fff3b0;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --color-ink: #fbfaf6;
+  --color-fg: #1e2329;
+  --color-accent: #f0b90b;
+  --color-accent-strong: #9a6700;
+  --color-grad-a: #fcd535;
+  --color-grad-b: #f0a70b;
+  --color-blob-1: #fcd535;
+  --color-blob-2: #a78bfa;
+  --color-blob-3: #38bdf8;
+  --tg-1: #8a5a00;
+  --tg-2: #c28a00;
+  --tg-3: #e0a100;
+  color-scheme: light;
 }
 
 html {
   background: var(--color-ink);
-  color: #ecebf3;
+  color: var(--color-fg);
 }
 
 html.lenis, html.lenis body {
@@ -21,8 +52,8 @@ html.lenis, html.lenis body {
 }
 
 ::selection {
-  background: #2575fc;
-  color: white;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 body {
@@ -36,7 +67,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(90deg, #a855f7, #2575fc, #22d3ee, #a855f7);
+  background: linear-gradient(90deg, var(--tg-1), var(--tg-2), var(--tg-3), var(--tg-1));
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -68,11 +99,26 @@ body {
 }
 
 .grid-bg {
+  --line: color-mix(in srgb, var(--color-fg) 5%, transparent);
   background-image:
-    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* Theme switch: the new theme grows as a circle from the toggle button. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,7 @@ import {
   useMotionTemplate, useMotionValueEvent,
 } from 'motion/react'
 import { profile, about, projects, skills, marquee } from '../data'
-import { Magnetic, Reveal, SplitText, Counter, Marquee, scrollToId } from './effects'
+import { Magnetic, Reveal, SplitText, Counter, Marquee, ThemeToggle, scrollToId } from './effects'
 
 const asset = (p) => (p && !p.startsWith('http') ? import.meta.env.BASE_URL + p : p)
 const ease = [0.22, 1, 0.36, 1]
@@ -24,20 +24,21 @@ export function Nav() {
       transition={{ duration: 0.5, ease }}
       className="fixed left-1/2 top-5 z-50 -translate-x-1/2"
     >
-      <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-2 backdrop-blur-xl">
-        <button onClick={() => scrollToId('top')} className="px-4 py-2 font-bold">
-          {profile.name}<span className="text-azure">.</span>
+      <div className="flex items-center gap-1 rounded-full border border-fg/10 bg-fg/5 px-2 py-2 backdrop-blur-xl">
+        <button onClick={() => scrollToId('top')} className="px-4 py-2 font-bold max-sm:hidden">
+          {profile.name}<span className="text-accent">.</span>
         </button>
         {links.map((l) => (
           <Magnetic key={l} strength={0.25}>
             <button
               onClick={() => scrollToId(l)}
-              className="rounded-full px-4 py-2 text-sm capitalize text-white/70 transition hover:bg-white/10 hover:text-white max-sm:px-2.5"
+              className="rounded-full px-4 py-2 text-sm capitalize text-fg/70 transition hover:bg-fg/10 hover:text-fg max-sm:px-2.5"
             >
               {l}
             </button>
           </Magnetic>
         ))}
+        <ThemeToggle />
       </div>
     </motion.nav>
   )
@@ -80,15 +81,15 @@ function CircleBadge() {
         <defs>
           <path id="circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
         </defs>
-        <text className="fill-white/70 font-mono text-[7.4px] tracking-[0.12em]">
+        <text className="fill-fg/70 font-mono text-[7.4px] tracking-[0.12em]">
           <textPath href="#circle">{text}</textPath>
         </text>
       </motion.svg>
-      <div className="absolute inset-[30%] overflow-hidden rounded-full bg-gradient-to-br from-violet to-azure">
+      <div className="absolute inset-[30%] overflow-hidden rounded-full bg-gradient-to-br from-grad-a to-grad-b">
         {profile.avatar ? (
           <img src={asset(profile.avatar)} alt={profile.name} className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-2xl font-bold">{profile.name[0]}</div>
+          <div className="flex h-full w-full items-center justify-center text-2xl font-bold text-on-accent">{profile.name[0]}</div>
         )}
       </div>
     </div>
@@ -111,7 +112,7 @@ export function Hero({ ready }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease }}
-              className="mb-6 flex items-center gap-3 font-mono text-sm text-white/60"
+              className="mb-6 flex items-center gap-3 font-mono text-sm text-fg/60"
             >
               <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -126,7 +127,7 @@ export function Hero({ ready }) {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.6, type: 'spring', stiffness: 200 }}
-                className="inline-block text-azure"
+                className="inline-block text-accent"
               >
                 .
               </motion.span>
@@ -146,7 +147,7 @@ export function Hero({ ready }) {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.7, duration: 0.8, ease }}
-                  className="mt-4 text-lg text-white/60"
+                  className="mt-4 text-lg text-fg/60"
                 >
                   {profile.tagline}
                 </motion.p>
@@ -159,10 +160,10 @@ export function Hero({ ready }) {
                   <Magnetic>
                     <button
                       onClick={() => scrollToId('work')}
-                      className="group relative overflow-hidden rounded-full bg-white px-8 py-4 font-medium text-ink"
+                      className="group relative overflow-hidden rounded-full bg-fg px-8 py-4 font-medium text-ink"
                     >
-                      <span className="relative z-10 transition group-hover:text-white">Xem dự án →</span>
-                      <span className="absolute inset-0 translate-y-full rounded-full bg-gradient-to-r from-violet to-azure transition-transform duration-500 group-hover:translate-y-0" />
+                      <span className="relative z-10 transition group-hover:text-on-accent">Xem dự án →</span>
+                      <span className="absolute inset-0 translate-y-full rounded-full bg-gradient-to-r from-grad-a to-grad-b transition-transform duration-500 group-hover:translate-y-0" />
                     </button>
                   </Magnetic>
                   {profile.cv && (
@@ -171,7 +172,7 @@ export function Hero({ ready }) {
                         href={asset(profile.cv)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-block rounded-full border border-white/20 px-8 py-4 font-medium transition hover:border-white"
+                        className="inline-block rounded-full border border-fg/20 px-8 py-4 font-medium transition hover:border-fg"
                       >
                         Tải CV
                       </a>
@@ -196,12 +197,12 @@ export function Hero({ ready }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: ready ? 1 : 0 }}
         transition={{ delay: 1.4 }}
-        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-xs text-white/40"
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-xs text-fg/40"
       >
         SCROLL
-        <div className="h-12 w-px overflow-hidden bg-white/10">
+        <div className="h-12 w-px overflow-hidden bg-fg/10">
           <motion.div
-            className="h-1/2 w-full bg-white"
+            className="h-1/2 w-full bg-fg"
             animate={{ y: ['-100%', '200%'] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
           />
@@ -233,7 +234,7 @@ export function About() {
     <section id="about" className="px-6 py-32 md:px-12">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <p className="mb-10 font-mono text-sm text-azure">// 01 — About me</p>
+          <p className="mb-10 font-mono text-sm text-accent-strong">// 01 — About me</p>
         </Reveal>
         <p ref={ref} className="text-3xl font-medium leading-tight md:text-6xl">
           {words.map((w, i) => (
@@ -243,11 +244,11 @@ export function About() {
         <div className="mt-24 grid gap-6 md:grid-cols-3">
           {about.stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.15}>
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur">
+              <div className="rounded-3xl border border-fg/10 bg-fg/[0.03] p-8 backdrop-blur">
                 <div className="text-gradient text-6xl font-bold md:text-7xl">
                   <Counter value={s.value} suffix={s.suffix} />
                 </div>
-                <div className="mt-2 text-white/60">{s.label}</div>
+                <div className="mt-2 text-fg/60">{s.label}</div>
               </div>
             </Reveal>
           ))}
@@ -265,7 +266,7 @@ function ProjectCard({ p, index }) {
   const ry = useSpring(useTransform(mx, [0, 1], [-10, 10]), { stiffness: 150, damping: 15 })
   const px = useTransform(mx, (v) => `${v * 100}%`)
   const py = useTransform(my, (v) => `${v * 100}%`)
-  const spotlight = useMotionTemplate`radial-gradient(500px circle at ${px} ${py}, rgba(255,255,255,0.15), transparent 40%)`
+  const spotlight = useMotionTemplate`radial-gradient(500px circle at ${px} ${py}, rgba(240,185,11,0.18), transparent 40%)`
 
   const onMove = (e) => {
     const r = ref.current.getBoundingClientRect()
@@ -282,7 +283,7 @@ function ProjectCard({ p, index }) {
       onPointerLeave={reset}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
       data-cursor
-      className="group relative flex h-[70vh] max-h-[640px] w-[85vw] shrink-0 flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] backdrop-blur md:w-[60vw] lg:w-[46vw]"
+      className="group relative flex h-[70vh] max-h-[640px] w-[85vw] shrink-0 flex-col overflow-hidden rounded-[2rem] border border-fg/10 bg-fg/[0.03] backdrop-blur md:w-[60vw] lg:w-[46vw]"
     >
       <motion.div style={{ background: spotlight }} className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
@@ -319,14 +320,14 @@ function ProjectCard({ p, index }) {
         <div>
           <div className="flex items-baseline justify-between gap-4">
             <h3 className="text-2xl font-bold md:text-4xl">{p.title}</h3>
-            <span className="font-mono text-sm text-white/40">{p.year}</span>
+            <span className="font-mono text-sm text-fg/40">{p.year}</span>
           </div>
-          <p className="mt-3 line-clamp-3 text-white/60">{p.description}</p>
+          <p className="mt-3 line-clamp-3 text-fg/60">{p.description}</p>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {p.tech.map((t) => (
-              <span key={t} className="rounded-full border border-white/15 px-3 py-1 font-mono text-xs text-white/70">{t}</span>
+              <span key={t} className="rounded-full border border-fg/15 px-3 py-1 font-mono text-xs text-fg/70">{t}</span>
             ))}
           </div>
           <div className="relative z-30 flex gap-3">
@@ -361,11 +362,11 @@ export function Projects() {
       <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden">
         <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between px-6 md:px-12">
           <div>
-            <p className="mb-3 font-mono text-sm text-azure">// 02 — Selected work</p>
+            <p className="mb-3 font-mono text-sm text-accent-strong">// 02 — Selected work</p>
             <h2 className="text-5xl font-bold tracking-tight md:text-7xl">Dự án <span className="text-gradient">nổi bật</span></h2>
           </div>
-          <div className="hidden h-1 w-48 overflow-hidden rounded-full bg-white/10 md:block">
-            <motion.div style={{ width: bar }} className="h-full bg-gradient-to-r from-violet to-azure" />
+          <div className="hidden h-1 w-48 overflow-hidden rounded-full bg-fg/10 md:block">
+            <motion.div style={{ width: bar }} className="h-full bg-gradient-to-r from-grad-a to-grad-b" />
           </div>
         </div>
         <motion.div ref={track} style={{ x: smoothX }} className="flex gap-8 px-6 md:px-12">
@@ -376,7 +377,7 @@ export function Projects() {
                 href={profile.socials[0]?.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-40 w-40 items-center justify-center rounded-full border border-white/20 text-center text-lg transition hover:bg-white hover:text-ink"
+                className="flex h-40 w-40 items-center justify-center rounded-full border border-fg/20 text-center text-lg transition hover:bg-fg hover:text-ink"
               >
                 Xem thêm<br />trên GitHub ↗
               </a>
@@ -393,7 +394,7 @@ export function Skills() {
     <section id="skills" className="px-6 py-32 md:px-12">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <p className="mb-3 font-mono text-sm text-azure">// 03 — Toolbox</p>
+          <p className="mb-3 font-mono text-sm text-accent-strong">// 03 — Toolbox</p>
           <h2 className="mb-16 text-5xl font-bold tracking-tight md:text-7xl">Kỹ năng & <span className="text-gradient">công cụ</span></h2>
         </Reveal>
         <div className="grid gap-5 md:grid-cols-6">
@@ -402,13 +403,13 @@ export function Skills() {
               <motion.div
                 whileHover={{ y: -8 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className="group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur"
+                className="group relative h-full overflow-hidden rounded-3xl border border-fg/10 bg-fg/[0.03] p-8 backdrop-blur"
               >
-                <div className="absolute -right-20 -top-20 h-48 w-48 rounded-full bg-azure/0 blur-3xl transition duration-700 group-hover:bg-azure/30" />
+                <div className="absolute -right-20 -top-20 h-48 w-48 rounded-full bg-accent/0 blur-3xl transition duration-700 group-hover:bg-accent/30" />
                 <div className="relative">
                   <div className="mb-6 flex items-center justify-between">
                     <h3 className="text-2xl font-bold">{g.group}</h3>
-                    <span className="font-mono text-sm text-white/30">0{i + 1}</span>
+                    <span className="font-mono text-sm text-fg/30">0{i + 1}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {g.items.map((s, j) => (
@@ -419,7 +420,7 @@ export function Skills() {
                         viewport={{ once: true }}
                         transition={{ delay: 0.2 + j * 0.06, type: 'spring', stiffness: 260, damping: 18 }}
                         whileHover={{ scale: 1.1, rotate: -3 }}
-                        className="rounded-full bg-white/5 px-4 py-2 text-sm ring-1 ring-white/10 transition-colors hover:bg-gradient-to-r hover:from-violet hover:to-azure"
+                        className="rounded-full bg-fg/5 px-4 py-2 text-sm ring-1 ring-fg/10 transition-colors hover:bg-gradient-to-r hover:from-grad-a hover:to-grad-b hover:text-on-accent"
                       >
                         {s}
                       </motion.span>
@@ -454,7 +455,7 @@ export function Contact() {
     <section id="contact" className="relative px-6 pb-10 pt-32 md:px-12">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <p className="mb-6 font-mono text-sm text-azure">// 04 — Contact</p>
+          <p className="mb-6 font-mono text-sm text-accent-strong">// 04 — Contact</p>
         </Reveal>
         <h2 className="text-[13vw] font-bold leading-[0.9] tracking-tighter md:text-[9vw]">
           <Reveal>Cùng tạo</Reveal>
@@ -466,21 +467,21 @@ export function Contact() {
           <Magnetic strength={0.4}>
             <a
               href={`mailto:${profile.email}`}
-              className="flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-violet to-azure text-lg font-medium shadow-[0_0_80px_-10px_#2575fc] transition-transform hover:scale-105"
+              className="flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-grad-a to-grad-b text-lg font-medium text-on-accent shadow-[0_0_80px_-10px_var(--color-accent)] transition-transform hover:scale-105"
             >
               Gửi email ✉
             </a>
           </Magnetic>
           <div className="space-y-4">
             <button onClick={copy} className="group flex items-center gap-3 text-xl md:text-3xl">
-              <span className="border-b border-white/20 pb-1 transition group-hover:border-white">{profile.email}</span>
+              <span className="border-b border-fg/20 pb-1 transition group-hover:border-fg">{profile.email}</span>
               <AnimatePresence mode="wait">
                 <motion.span
                   key={copied ? 'ok' : 'copy'}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="font-mono text-sm text-white/50"
+                  className="font-mono text-sm text-fg/50"
                 >
                   {copied ? '✓ đã copy' : 'copy'}
                 </motion.span>
@@ -488,19 +489,19 @@ export function Contact() {
             </button>
             <div className="flex gap-6">
               {profile.socials.map((s) => (
-                <a key={s.label} href={s.url} target="_blank" rel="noreferrer" className="group relative text-white/70 hover:text-white">
+                <a key={s.label} href={s.url} target="_blank" rel="noreferrer" className="group relative text-fg/70 hover:text-fg">
                   {s.label} ↗
-                  <span className="absolute -bottom-1 left-0 h-px w-0 bg-white transition-all duration-300 group-hover:w-full" />
+                  <span className="absolute -bottom-1 left-0 h-px w-0 bg-fg transition-all duration-300 group-hover:w-full" />
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        <footer className="mt-32 flex flex-col justify-between gap-4 border-t border-white/10 pt-8 font-mono text-sm text-white/40 md:flex-row">
+        <footer className="mt-32 flex flex-col justify-between gap-4 border-t border-fg/10 pt-8 font-mono text-sm text-fg/40 md:flex-row">
           <span>© {new Date().getFullYear()} {profile.name}. Made with ♥ & motion.</span>
           <span>Giờ địa phương: {time} (GMT+7)</span>
-          <button onClick={() => scrollToId('top')} className="text-left hover:text-white">Lên đầu trang ↑</button>
+          <button onClick={() => scrollToId('top')} className="text-left hover:text-fg">Lên đầu trang ↑</button>
         </footer>
       </div>
     </section>
