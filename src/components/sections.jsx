@@ -3,13 +3,15 @@ import {
   motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring,
   useMotionTemplate, useMotionValueEvent,
 } from 'motion/react'
-import { profile, about, projects, skills, marquee } from '../data'
-import { Magnetic, Reveal, SplitText, Counter, Marquee, ThemeToggle, scrollToId } from './effects'
+import { profile, about, projects, skills, marquee, ui } from '../data'
+import { useLang } from '../i18n'
+import { Magnetic, Reveal, SplitText, Counter, Marquee, ThemeToggle, LangToggle, scrollToId } from './effects'
 
 const asset = (p) => (p && !p.startsWith('http') ? import.meta.env.BASE_URL + p : p)
 const ease = [0.22, 1, 0.36, 1]
 
 export function Nav() {
+  const { t } = useLang()
   const { scrollY } = useScroll()
   const [hidden, setHidden] = useState(false)
   useMotionValueEvent(scrollY, 'change', (v) => {
@@ -24,20 +26,21 @@ export function Nav() {
       transition={{ duration: 0.5, ease }}
       className="fixed left-1/2 top-5 z-50 -translate-x-1/2"
     >
-      <div className="flex items-center gap-1 rounded-full border border-fg/10 bg-fg/5 px-2 py-2 backdrop-blur-xl">
-        <button onClick={() => scrollToId('top')} className="px-4 py-2 font-bold max-sm:hidden">
+      <div className="flex items-center gap-1 rounded-full border border-fg/10 bg-fg/5 px-2 py-2 backdrop-blur-xl max-sm:gap-0 max-sm:px-1">
+        <button onClick={() => scrollToId('top')} className="px-4 py-2 font-bold max-md:hidden">
           {profile.name}<span className="text-accent">.</span>
         </button>
         {links.map((l) => (
           <Magnetic key={l} strength={0.25}>
             <button
               onClick={() => scrollToId(l)}
-              className="rounded-full px-4 py-2 text-sm capitalize text-fg/70 transition hover:bg-fg/10 hover:text-fg max-sm:px-2.5"
+              className="whitespace-nowrap rounded-full px-4 py-2 text-sm text-fg/70 transition hover:bg-fg/10 hover:text-fg max-sm:px-2 max-sm:text-xs"
             >
-              {l}
+              {t(ui.nav[l])}
             </button>
           </Magnetic>
         ))}
+        <LangToggle />
         <ThemeToggle />
       </div>
     </motion.nav>
@@ -47,8 +50,8 @@ export function Nav() {
 function RotatingRole() {
   const [i, setI] = useState(0)
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % profile.roles.length), 2400)
-    return () => clearInterval(t)
+    const id = setInterval(() => setI((v) => (v + 1) % profile.roles.length), 2400)
+    return () => clearInterval(id)
   }, [])
   return (
     <span className="relative inline-flex h-[1.3em] overflow-hidden align-bottom">
@@ -69,7 +72,7 @@ function RotatingRole() {
 }
 
 function CircleBadge() {
-  const text = 'AVAILABLE FOR WORK • OPEN TO COLLAB • '
+  const { t } = useLang()
   return (
     <div className="relative h-32 w-32 md:h-40 md:w-40">
       <motion.svg
@@ -82,7 +85,7 @@ function CircleBadge() {
           <path id="circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
         </defs>
         <text className="fill-fg/70 font-mono text-[7.4px] tracking-[0.12em]">
-          <textPath href="#circle">{text}</textPath>
+          <textPath href="#circle" textLength="236" lengthAdjust="spacing">{t(ui.badge)}</textPath>
         </text>
       </motion.svg>
       <div className="absolute inset-[30%] overflow-hidden rounded-full bg-gradient-to-br from-grad-a to-grad-b">
@@ -97,6 +100,7 @@ function CircleBadge() {
 }
 
 export function Hero({ ready }) {
+  const { t } = useLang()
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.85])
@@ -114,11 +118,11 @@ export function Hero({ ready }) {
               transition={{ duration: 0.8, ease }}
               className="mb-6 flex items-center gap-3 font-mono text-sm text-fg/60"
             >
-              <span className="relative flex h-2.5 w-2.5">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
               </span>
-              Xin chào, mình là {profile.fullName} — {profile.location}
+              {t(ui.greeting)} {profile.fullName} — HCMUS · BIMLab
             </motion.div>
 
             <h1 className="text-[22vw] font-bold leading-[0.85] tracking-tighter md:text-[15vw]">
@@ -149,7 +153,7 @@ export function Hero({ ready }) {
                   transition={{ delay: 0.7, duration: 0.8, ease }}
                   className="mt-4 text-lg text-fg/60"
                 >
-                  {profile.tagline}
+                  {t(profile.tagline)}
                 </motion.p>
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -162,7 +166,7 @@ export function Hero({ ready }) {
                       onClick={() => scrollToId('work')}
                       className="group relative overflow-hidden rounded-full bg-fg px-8 py-4 font-medium text-ink"
                     >
-                      <span className="relative z-10 transition group-hover:text-on-accent">Xem dự án →</span>
+                      <span className="relative z-10 transition group-hover:text-on-accent">{t(ui.ctaWork)}</span>
                       <span className="absolute inset-0 translate-y-full rounded-full bg-gradient-to-r from-grad-a to-grad-b transition-transform duration-500 group-hover:translate-y-0" />
                     </button>
                   </Magnetic>
@@ -174,7 +178,7 @@ export function Hero({ ready }) {
                         rel="noreferrer"
                         className="inline-block rounded-full border border-fg/20 px-8 py-4 font-medium transition hover:border-fg"
                       >
-                        Tải CV
+                        {t(ui.ctaCv)}
                       </a>
                     </Magnetic>
                   )}
@@ -226,32 +230,164 @@ function Word({ word, progress, range }) {
   return <motion.span style={{ opacity }} className="mr-[0.25em] inline-block">{word}</motion.span>
 }
 
+function NowCard({ item, index }) {
+  const { t } = useLang()
+  const body = (
+    <>
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-xs uppercase tracking-[0.2em] text-fg/50">{t(item.label)}</span>
+        <span className="text-2xl transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-125">{item.icon}</span>
+      </div>
+      <div className="mt-6 text-xl font-bold md:text-2xl">
+        {t(item.value)}
+        {item.url && <span className="ml-1 text-accent-strong">↗</span>}
+      </div>
+      <div className="mt-1 text-sm text-fg/60">{t(item.note)}</div>
+    </>
+  )
+  const className = `group relative block h-full overflow-hidden rounded-3xl border p-6 backdrop-blur transition-colors ${
+    item.highlight
+      ? 'border-accent/50 bg-accent/10 hover:bg-accent/15'
+      : 'border-fg/10 bg-fg/[0.03] hover:border-fg/25'
+  }`
+  return (
+    <Reveal delay={index * 0.08} className="h-full">
+      <motion.div whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} className="h-full">
+        {item.url ? (
+          <a href={item.url} target="_blank" rel="noreferrer" className={className}>{body}</a>
+        ) : (
+          <div className={className}>
+            {item.highlight && (
+              <span className="absolute right-4 top-4 flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
+              </span>
+            )}
+            {body}
+          </div>
+        )}
+      </motion.div>
+    </Reveal>
+  )
+}
+
+function ImpactPanel() {
+  const { t } = useLang()
+  const { impact } = about
+  return (
+    <Reveal>
+      <div className="relative overflow-hidden rounded-[2rem] border border-accent/30 bg-gradient-to-br from-accent/15 via-fg/[0.03] to-transparent p-8 md:p-12">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-accent px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-on-accent">Live</span>
+            <h3 className="text-xl font-bold md:text-2xl">{t(impact.title)}</h3>
+          </div>
+          <button onClick={() => scrollToId('work')} className="text-sm text-fg/60 underline-offset-4 hover:text-fg hover:underline">
+            {t(ui.ctaWork)}
+          </button>
+        </div>
+        <div className="relative mt-10 grid gap-10 md:grid-cols-3">
+          {impact.stats.map((s, i) => (
+            <div key={i} className={i > 0 ? 'md:border-l md:border-fg/10 md:pl-10' : ''}>
+              <div className="text-gradient w-max whitespace-nowrap text-6xl font-bold leading-none md:text-[clamp(3rem,5.5vw,4.5rem)]">
+                <Counter value={s.value} suffix={s.suffix} decimals={s.decimals} />
+              </div>
+              <div className="mt-3 text-fg/60">{t(s.label)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Reveal>
+  )
+}
+
+function RoadmapStep({ step, index, total, progress }) {
+  const { t } = useLang()
+  const at = index / (total - 1)
+  const lit = useTransform(progress, [Math.max(0, at - 0.15), at], [0, 1])
+  const dotScale = useTransform(lit, [0, 1], [0.6, 1])
+  const textOpacity = useTransform(lit, [0, 1], [0.35, 1])
+  const isGoal = index === total - 1
+  return (
+    <div className="relative pl-12 md:pl-0 md:pt-14">
+      <motion.span
+        style={{ scale: dotScale }}
+        className={`absolute left-0 top-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-accent bg-ink md:top-0 ${isGoal ? 'shadow-[0_0_30px_var(--color-accent)]' : ''}`}
+      >
+        <motion.span style={{ opacity: lit }} className="h-3 w-3 rounded-full bg-accent" />
+      </motion.span>
+      <motion.div style={{ opacity: textOpacity }}>
+        <div className="font-mono text-xs uppercase tracking-[0.2em] text-accent-strong">{t(step.stage)}</div>
+        <div className={`mt-2 text-2xl font-bold md:text-3xl ${isGoal ? 'text-gradient' : ''}`}>{step.title}</div>
+        <p className="mt-2 max-w-xs text-fg/60">{t(step.text)}</p>
+      </motion.div>
+    </div>
+  )
+}
+
+function Roadmap() {
+  const { t } = useLang()
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.55'] })
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
+  const steps = about.roadmap
+  return (
+    <div ref={ref}>
+      <Reveal>
+        <h3 className="mb-10 font-mono text-sm uppercase tracking-[0.2em] text-fg/50">{t(ui.roadmapTitle)}</h3>
+      </Reveal>
+      <div className="relative grid gap-12 md:grid-cols-3 md:gap-8">
+        <div className="absolute bottom-2 left-[13px] top-2 w-0.5 bg-fg/10 md:bottom-auto md:left-[14px] md:right-[calc((100%-4rem)/3-14px)] md:top-[13px] md:h-0.5 md:w-auto">
+          <motion.div
+            style={{ scaleY: progress }}
+            className="h-full w-full origin-top bg-gradient-to-b from-grad-a to-grad-b md:hidden"
+          />
+          <motion.div
+            style={{ scaleX: progress }}
+            className="hidden h-full w-full origin-left bg-gradient-to-r from-grad-a to-grad-b md:block"
+          />
+        </div>
+        {steps.map((s, i) => (
+          <RoadmapStep key={i} step={s} index={i} total={steps.length} progress={progress} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function About() {
+  const { t } = useLang()
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] })
-  const words = about.text.split(' ')
+  const words = t(about.text).split(' ')
   return (
     <section id="about" className="px-6 py-32 md:px-12">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <p className="mb-10 font-mono text-sm text-accent-strong">// 01 — About me</p>
+          <p className="mb-10 font-mono text-sm text-accent-strong">{t(ui.aboutLabel)}</p>
         </Reveal>
-        <p ref={ref} className="text-3xl font-medium leading-tight md:text-6xl">
+        <p ref={ref} className="text-3xl font-medium leading-tight md:text-5xl">
           {words.map((w, i) => (
             <Word key={i} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />
           ))}
         </p>
-        <div className="mt-24 grid gap-6 md:grid-cols-3">
-          {about.stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 0.15}>
-              <div className="rounded-3xl border border-fg/10 bg-fg/[0.03] p-8 backdrop-blur">
-                <div className="text-gradient text-6xl font-bold md:text-7xl">
-                  <Counter value={s.value} suffix={s.suffix} />
-                </div>
-                <div className="mt-2 text-fg/60">{s.label}</div>
-              </div>
-            </Reveal>
-          ))}
+
+        <div className="mt-24">
+          <Reveal>
+            <h3 className="mb-6 font-mono text-sm uppercase tracking-[0.2em] text-fg/50">{t(ui.nowTitle)}</h3>
+          </Reveal>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {about.now.map((item, i) => <NowCard key={i} item={item} index={i} />)}
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <ImpactPanel />
+        </div>
+
+        <div className="mt-24">
+          <Roadmap />
         </div>
       </div>
     </section>
@@ -259,6 +395,7 @@ export function About() {
 }
 
 function ProjectCard({ p, index }) {
+  const { t } = useLang()
   const ref = useRef(null)
   const mx = useMotionValue(0.5)
   const my = useMotionValue(0.5)
@@ -314,6 +451,12 @@ function ProjectCard({ p, index }) {
         <div className="absolute left-6 top-6 font-mono text-sm text-white/90">
           {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
         </div>
+        {p.badge && (
+          <div className="absolute right-6 top-6 flex items-center gap-2 rounded-full bg-black/50 px-3 py-1 font-mono text-xs font-medium text-white backdrop-blur">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            {t(p.badge)}
+          </div>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-6 md:p-8">
@@ -322,12 +465,12 @@ function ProjectCard({ p, index }) {
             <h3 className="text-2xl font-bold md:text-4xl">{p.title}</h3>
             <span className="font-mono text-sm text-fg/40">{p.year}</span>
           </div>
-          <p className="mt-3 line-clamp-3 text-fg/60">{p.description}</p>
+          <p className="mt-3 line-clamp-3 text-fg/60">{t(p.description)}</p>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap gap-2">
-            {p.tech.map((t) => (
-              <span key={t} className="rounded-full border border-fg/15 px-3 py-1 font-mono text-xs text-fg/70">{t}</span>
+            {p.tech.map((tech) => (
+              <span key={tech} className="rounded-full border border-fg/15 px-3 py-1 font-mono text-xs text-fg/70">{tech}</span>
             ))}
           </div>
           <div className="relative z-30 flex gap-3">
@@ -341,6 +484,7 @@ function ProjectCard({ p, index }) {
 }
 
 export function Projects() {
+  const { t } = useLang()
   const section = useRef(null)
   const track = useRef(null)
   const [distance, setDistance] = useState(0)
@@ -356,14 +500,16 @@ export function Projects() {
   const x = useTransform(scrollYProgress, (v) => -v * distance)
   const smoothX = useSpring(x, { stiffness: 120, damping: 30, mass: 0.4 })
   const bar = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
+  const [title1, title2] = t(ui.workTitle)
+  const [more1, more2] = t(ui.moreOnGithub)
 
   return (
     <section id="work" ref={section} className="relative" style={{ height: `calc(100vh + ${distance}px)` }}>
       <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden">
         <div className="mx-auto mb-8 flex w-full max-w-7xl items-end justify-between px-6 md:px-12">
           <div>
-            <p className="mb-3 font-mono text-sm text-accent-strong">// 02 — Selected work</p>
-            <h2 className="text-5xl font-bold tracking-tight md:text-7xl">Dự án <span className="text-gradient">nổi bật</span></h2>
+            <p className="mb-3 font-mono text-sm text-accent-strong">{t(ui.workLabel)}</p>
+            <h2 className="text-5xl font-bold tracking-tight md:text-7xl">{title1} <span className="text-gradient">{title2}</span></h2>
           </div>
           <div className="hidden h-1 w-48 overflow-hidden rounded-full bg-fg/10 md:block">
             <motion.div style={{ width: bar }} className="h-full bg-gradient-to-r from-grad-a to-grad-b" />
@@ -379,7 +525,7 @@ export function Projects() {
                 rel="noreferrer"
                 className="flex h-40 w-40 items-center justify-center rounded-full border border-fg/20 text-center text-lg transition hover:bg-fg hover:text-ink"
               >
-                Xem thêm<br />trên GitHub ↗
+                {more1}<br />{more2}
               </a>
             </Magnetic>
           </div>
@@ -390,16 +536,18 @@ export function Projects() {
 }
 
 export function Skills() {
+  const { t } = useLang()
+  const [title1, title2] = t(ui.skillsTitle)
   return (
     <section id="skills" className="px-6 py-32 md:px-12">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <p className="mb-3 font-mono text-sm text-accent-strong">// 03 — Toolbox</p>
-          <h2 className="mb-16 text-5xl font-bold tracking-tight md:text-7xl">Kỹ năng & <span className="text-gradient">công cụ</span></h2>
+          <p className="mb-3 font-mono text-sm text-accent-strong">{t(ui.skillsLabel)}</p>
+          <h2 className="mb-16 text-5xl font-bold tracking-tight md:text-7xl">{title1} <span className="text-gradient">{title2}</span></h2>
         </Reveal>
         <div className="grid gap-5 md:grid-cols-6">
           {skills.map((g, i) => (
-            <Reveal key={g.group} delay={i * 0.1} className={i < 2 ? 'md:col-span-3' : 'md:col-span-2'}>
+            <Reveal key={i} delay={i * 0.1} className="md:col-span-2">
               <motion.div
                 whileHover={{ y: -8 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -408,7 +556,7 @@ export function Skills() {
                 <div className="absolute -right-20 -top-20 h-48 w-48 rounded-full bg-accent/0 blur-3xl transition duration-700 group-hover:bg-accent/30" />
                 <div className="relative">
                   <div className="mb-6 flex items-center justify-between">
-                    <h3 className="text-2xl font-bold">{g.group}</h3>
+                    <h3 className="text-2xl font-bold">{t(g.group)}</h3>
                     <span className="font-mono text-sm text-fg/30">0{i + 1}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -437,30 +585,32 @@ export function Skills() {
 }
 
 export function Contact() {
+  const { lang, t } = useLang()
   const [copied, setCopied] = useState(false)
   const [time, setTime] = useState('')
   useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }))
+    const tick = () => setTime(new Date().toLocaleTimeString(lang === 'vi' ? 'vi-VN' : 'en-US', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }))
     tick()
-    const t = setInterval(tick, 30000)
-    return () => clearInterval(t)
-  }, [])
+    const id = setInterval(tick, 30000)
+    return () => clearInterval(id)
+  }, [lang])
   const copy = async () => {
     await navigator.clipboard.writeText(profile.email)
     setCopied(true)
     setTimeout(() => setCopied(false), 1800)
   }
+  const [line1, line2, line3] = t(ui.contactTitle)
 
   return (
     <section id="contact" className="relative px-6 pb-10 pt-32 md:px-12">
       <div className="mx-auto max-w-7xl">
         <Reveal>
-          <p className="mb-6 font-mono text-sm text-accent-strong">// 04 — Contact</p>
+          <p className="mb-6 font-mono text-sm text-accent-strong">{t(ui.contactLabel)}</p>
         </Reveal>
         <h2 className="text-[13vw] font-bold leading-[0.9] tracking-tighter md:text-[9vw]">
-          <Reveal>Cùng tạo</Reveal>
-          <Reveal delay={0.1}><span className="text-gradient">điều gì đó</span></Reveal>
-          <Reveal delay={0.2}>thật ngầu.</Reveal>
+          <Reveal>{line1}</Reveal>
+          <Reveal delay={0.1}><span className="text-gradient">{line2}</span></Reveal>
+          <Reveal delay={0.2}>{line3}</Reveal>
         </h2>
 
         <div className="mt-16 flex flex-col gap-8 md:flex-row md:items-center">
@@ -469,7 +619,7 @@ export function Contact() {
               href={`mailto:${profile.email}`}
               className="flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-grad-a to-grad-b text-lg font-medium text-on-accent shadow-[0_0_80px_-10px_var(--color-accent)] transition-transform hover:scale-105"
             >
-              Gửi email ✉
+              {t(ui.sendEmail)}
             </a>
           </Magnetic>
           <div className="space-y-4">
@@ -483,7 +633,7 @@ export function Contact() {
                   exit={{ opacity: 0, y: -8 }}
                   className="font-mono text-sm text-fg/50"
                 >
-                  {copied ? '✓ đã copy' : 'copy'}
+                  {t(copied ? ui.copied : ui.copy)}
                 </motion.span>
               </AnimatePresence>
             </button>
@@ -499,9 +649,9 @@ export function Contact() {
         </div>
 
         <footer className="mt-32 flex flex-col justify-between gap-4 border-t border-fg/10 pt-8 font-mono text-sm text-fg/40 md:flex-row">
-          <span>© {new Date().getFullYear()} {profile.name}. Made with ♥ & motion.</span>
-          <span>Giờ địa phương: {time} (GMT+7)</span>
-          <button onClick={() => scrollToId('top')} className="text-left hover:text-fg">Lên đầu trang ↑</button>
+          <span>© {new Date().getFullYear()} {profile.name}. {t(ui.madeWith)}</span>
+          <span>{t(ui.localTime)}: {time} (GMT+7)</span>
+          <button onClick={() => scrollToId('top')} className="text-left hover:text-fg">{t(ui.backToTop)}</button>
         </footer>
       </div>
     </section>

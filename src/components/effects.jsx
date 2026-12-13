@@ -1,11 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
-  motion, AnimatePresence, useMotionValue, useSpring, useScroll, useInView, animate, useTransform,
+  motion, AnimatePresence, useMotionValue, useSpring, useScroll, useVelocity, useInView, animate, useTransform,
 } from 'motion/react'
 import Lenis from 'lenis'
+import { useLang } from '../i18n'
+import { ui } from '../data'
+
+export function LangToggle() {
+  const { lang, t, toggle } = useLang()
+  return (
+    <button
+      onClick={toggle}
+      aria-label={t(ui.langSwitch)}
+      className="relative h-9 overflow-hidden rounded-full px-2.5 font-mono text-xs font-medium text-fg/70 transition hover:bg-fg/10 hover:text-fg"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={lang}
+          className="block"
+          initial={{ y: 14, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -14, opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          {lang === 'vi' ? 'VI' : 'EN'}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  )
+}
 
 export function ThemeToggle() {
+  const { t } = useLang()
   const root = document.documentElement
   const [theme, setTheme] = useState(root.dataset.theme || 'dark')
 
@@ -28,7 +55,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+      aria-label={t(theme === 'dark' ? ui.themeToLight : ui.themeToDark)}
       className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-accent-strong transition hover:bg-fg/10"
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -85,6 +112,14 @@ export function Cursor() {
   const ry = useSpring(y, { stiffness: 350, damping: 30, mass: 0.6 })
   const [hover, setHover] = useState(false)
   const [enabled, setEnabled] = useState(false)
+  const [inside, setInside] = useState(false)
+
+  // Scrolling down trails light upward from the cursor (the way the page moves), and vice versa.
+  const { scrollY } = useScroll()
+  const velocity = useSpring(useVelocity(scrollY), { stiffness: 220, damping: 32 })
+  const trailRotate = useTransform(velocity, (v) => (v >= 0 ? 0 : 180))
+  const trailScale = useTransform(velocity, (v) => Math.min(Math.abs(v) / 2200, 1))
+  const trailOpacity = useTransform(velocity, (v) => Math.min(Math.abs(v) / 900, 0.75))
 
   useEffect(() => {
     if (!window.matchMedia('(pointer: fine)').matches) return
@@ -92,15 +127,33 @@ export function Cursor() {
     const move = (e) => {
       x.set(e.clientX)
       y.set(e.clientY)
+      setInside(true)
       setHover(!!e.target.closest('a, button, [data-cursor]'))
     }
+    const leave = () => setInside(false)
     window.addEventListener('pointermove', move)
-    return () => window.removeEventListener('pointermove', move)
+    document.documentElement.addEventListener('mouseleave', leave)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('mouseleave', leave)
+    }
   }, [x, y])
 
   if (!enabled) return null
   return (
     <>
+      {inside && (
+        <motion.div
+          data-cursor-trail
+          className="pointer-events-none fixed left-0 top-0 z-[99] h-0 w-0"
+          style={{ x, y, rotate: trailRotate, opacity: trailOpacity }}
+        >
+          <motion.div
+            className="absolute bottom-0 left-1/2 h-64 w-7 origin-bottom -translate-x-1/2 rounded-full bg-gradient-to-t from-accent to-transparent blur-md"
+            style={{ scaleY: trailScale }}
+          />
+        </motion.div>
+      )}
       <motion.div
         className="pointer-events-none fixed left-0 top-0 z-[100] h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white mix-blend-difference"
         style={{ x, y }}
@@ -132,6 +185,43 @@ export function Magnetic({ children, strength = 0.35, className = '' }) {
   )
 }
 
+const BEAM_COUNT = 32
+
+function makeBeams() {
+  // Angles are spread evenly (with jitter) so beams converge from every direction.
+  // Later beams (only shown at higher progress) are faster, so the stream speeds up as loading advances.
+  const order = Array.from({ length: BEAM_COUNT }, (_, i) => i).sort(() => Math.random() - 0.5)
+  return order.map((slot, i) => ({
+    angle: (slot / BEAM_COUNT) * 360 + (Math.random() - 0.5) * (360 / BEAM_COUNT),
+    length: 80 + Math.random() * 180,
+    thickness: Math.random() < 0.25 ? 2 : 1,
+    duration: 1.8 - (i / BEAM_COUNT) * 0.9 + Math.random() * 0.3,
+    delay: -Math.random() * 1.8,
+  }))
+}
+
+function Beams({ count }) {
+  const [beams] = useState(makeBeams)
+  const visible = Math.round(8 + (count / 100) * (BEAM_COUNT - 8))
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      {beams.slice(0, visible).map((b, i) => (
+        <div key={i} className="absolute left-1/2 top-1/2 h-0 w-0" style={{ transform: `rotate(${b.angle}deg)` }}>
+          <span
+            className="beam absolute right-0 top-0 rounded-full bg-gradient-to-r from-transparent via-accent/60 to-grad-a"
+            style={{
+              width: b.length,
+              height: b.thickness,
+              animationDuration: `${b.duration}s`,
+              animationDelay: `${b.delay}s`,
+            }}
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function Preloader({ onDone }) {
   const [count, setCount] = useState(0)
   useEffect(() => {
@@ -146,27 +236,39 @@ export function Preloader({ onDone }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[90] flex flex-col justify-between bg-ink p-8 md:p-12"
+      className="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-6 bg-ink p-4"
       exit={{ y: '-100%', transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] } }}
     >
-      <div className="font-mono text-sm text-fg/50">PORTFOLIO — {new Date().getFullYear()}</div>
-      <div className="flex items-end justify-between">
-        <div className="overflow-hidden">
-          <motion.div
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="text-2xl text-fg/80 md:text-4xl"
-          >
-            Loading experience
-          </motion.div>
-        </div>
-        <div className="text-gradient text-7xl font-bold tabular-nums md:text-[10rem] leading-none">{count}%</div>
+      <Beams count={count} />
+      <div className="relative">
+        <motion.div
+          className="absolute inset-0 -z-10 rounded-full bg-accent blur-3xl"
+          initial={{ opacity: 0.18, scale: 1 }}
+          animate={count === 100 ? { opacity: [0.18, 0.6, 0.18], scale: [1, 1.5, 1] } : { opacity: 0.18, scale: 1 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+        />
+        <motion.div
+          className="text-gradient text-7xl font-bold leading-none tabular-nums md:text-9xl"
+          animate={count === 100 ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+        >
+          {count}%
+        </motion.div>
       </div>
-      <motion.div
+      <div
         className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-grad-a to-grad-b"
         style={{ width: `${count}%` }}
       />
+      <div className="overflow-hidden">
+        <motion.div
+          initial={{ y: '100%' }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="font-mono text-sm uppercase tracking-[0.3em] text-fg/60"
+        >
+          Loading
+        </motion.div>
+      </div>
     </motion.div>
   )
 }
@@ -243,16 +345,21 @@ export function SplitText({ text, className = '', delay = 0, stagger = 0.04 }) {
   )
 }
 
-export function Counter({ value, suffix = '' }) {
+export function Counter({ value, suffix = '', decimals = 0 }) {
+  const { lang } = useLang()
   const ref = useRef(null)
   const inView = useInView(ref, { once: true })
   const [n, setN] = useState(0)
   useEffect(() => {
     if (!inView) return
-    const c = animate(0, value, { duration: 2, ease: 'easeOut', onUpdate: (v) => setN(Math.round(v)) })
+    const c = animate(0, value, { duration: 2.2, ease: [0.16, 1, 0.3, 1], onUpdate: setN })
     return () => c.stop()
   }, [inView, value])
-  return <span ref={ref}>{n}{suffix}</span>
+  const text = n.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })
+  return <span ref={ref} className="tabular-nums">{text}{suffix}</span>
 }
 
 export function Marquee({ items, reverse = false }) {

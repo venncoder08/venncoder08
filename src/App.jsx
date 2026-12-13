@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'motion/react'
 import { Background, Cursor, Preloader, ScrollProgress, useSmoothScroll } from './components/effects'
 import { Nav, Hero, TechMarquee, About, Projects, Skills, Contact } from './components/sections'
+import { LangProvider } from './i18n'
 
 export default function App() {
   const [loading, setLoading] = useState(true)
@@ -14,20 +15,22 @@ export default function App() {
   }, [loading])
 
   return (
-    <MotionConfig reducedMotion="user">
-      <AnimatePresence>{loading && <Preloader key="pre" onDone={done} />}</AnimatePresence>
-      <Background />
-      <Cursor />
-      <ScrollProgress />
-      <Nav />
-      <main>
-        <Hero ready={!loading} />
-        <TechMarquee />
-        <About />
-        <Projects />
-        <Skills />
-        <Contact />
-      </main>
-    </MotionConfig>
+    <LangProvider>
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence>{loading && <Preloader key="pre" onDone={done} />}</AnimatePresence>
+        <Background />
+        <Cursor />
+        <ScrollProgress />
+        <Nav />
+        <main>
+          <Hero ready={!loading} />
+          <TechMarquee />
+          <About />
+          <Projects />
+          <Skills />
+          <Contact />
+        </main>
+      </MotionConfig>
+    </LangProvider>
   )
 }

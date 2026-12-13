@@ -107,6 +107,21 @@ body {
   mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
 }
 
+/* Loading beams fly in from off-screen toward the number and dissolve behind it. */
+.beam {
+  filter: drop-shadow(0 0 6px var(--color-accent));
+  animation-name: beam;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.6);
+  animation-iteration-count: infinite;
+}
+
+@keyframes beam {
+  0% { transform: translateX(-75vmax); opacity: 0; }
+  15% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { transform: translateX(-2.5rem); opacity: 0; }
+}
+
 /* Theme switch: the new theme grows as a circle from the toggle button. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -123,4 +138,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .grain, .text-gradient { animation: none; }
+  .beam { display: none; }
 }
