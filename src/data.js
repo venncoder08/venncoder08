@@ -174,6 +174,7 @@ export const ui = {
   ctaCv: { vi: 'Tải CV', en: 'Download CV' },
   badge: { vi: 'ĐANG TÌM VỊ TRÍ FRESHER • HCMUS • ', en: 'OPEN TO FRESHER ROLES • HCMUS • ' },
   aboutLabel: { vi: '// 01 — Giới thiệu', en: '// 01 — About me' },
+  zoomTitle: { vi: 'Câu chuyện của mình', en: 'My story' },
   nowTitle: { vi: 'Hiện tại', en: 'Right now' },
   roadmapTitle: { vi: 'Lộ trình', en: 'Roadmap' },
   workLabel: { vi: '// 02 — Dự án tiêu biểu', en: '// 02 — Selected work' },

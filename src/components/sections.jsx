@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring,
-  useMotionTemplate, useMotionValueEvent,
+  useMotionTemplate, useMotionValueEvent, useReducedMotion,
 } from 'motion/react'
 import { profile, about, projects, skills, marquee, ui } from '../data'
 import { useLang } from '../i18n'
@@ -99,45 +99,100 @@ function CircleBadge() {
   )
 }
 
+const clamp01 = (v) => Math.min(1, Math.max(0, v))
+const easeInCubic = (v) => v * v * v
+
+// Scroll timeline (fraction of the pinned hero): other elements fade out, then the camera dives into the
+// gold dot until it fills the screen, a title shows on the gold, and the gold fades into the About section.
+const ZOOM_START = 0.1
+const ZOOM_END = 0.55
+
 export function Hero({ ready }) {
   const { t } = useLang()
   const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.85])
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0])
-  const y = useTransform(scrollYProgress, [0, 1], [0, 200])
+  const contentRef = useRef(null)
+  const dotRef = useRef(null)
+  const coverRef = useRef(200)
+  const [origin, setOrigin] = useState('50% 50%')
+  const reduce = useReducedMotion()
+  const still = useMotionValue(0)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const p = reduce ? still : scrollYProgress
+
+  useLayoutEffect(() => {
+    if (!ready) return
+    const measure = () => {
+      const dot = dotRef.current
+      const content = contentRef.current
+      if (!dot || !content) return
+      // offsetLeft/Top ignore transforms, so this stays correct even when measured mid-zoom.
+      let x = dot.offsetWidth / 2
+      let y = dot.offsetHeight / 2
+      for (let el = dot; el && el !== content; el = el.offsetParent) {
+        x += el.offsetLeft
+        y += el.offsetTop
+      }
+      setOrigin(`${x}px ${y}px`)
+      coverRef.current = (2.4 * Math.hypot(window.innerWidth, window.innerHeight)) / dot.offsetWidth
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [ready])
+
+  const zoomK = (v) => easeInCubic(clamp01((v - ZOOM_START) / (ZOOM_END - ZOOM_START)))
+  const zoom = useTransform(p, (v) => 1 + 3 * zoomK(v))
+  const dotScale = useTransform(p, (v) => 1 + (coverRef.current - 1) * zoomK(v))
+  const others = useTransform(p, [0.03, 0.16], [1, 0])
+  const othersY = useTransform(p, [0.03, 0.16], [0, -40])
+  const nameOpacity = useTransform(p, [0.42, 0.52], [1, 0])
+  const dotOpacity = useTransform(p, [0.84, 0.97], [1, 0])
+  const introOpacity = useTransform(p, [0.52, 0.62, 0.8, 0.9], [0, 1, 1, 0])
+  const introScale = useTransform(p, [0.52, 0.9], [0.85, 1.08])
+  const hint = useTransform(p, [0, 0.04], [1, 0])
 
   return (
-    <section id="top" ref={ref} className="relative flex min-h-svh items-center px-6 md:px-12">
-      <motion.div style={{ scale, opacity, y }} className="mx-auto w-full max-w-7xl">
-        {ready && (
-          <>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease }}
-              className="mb-6 flex items-center gap-3 font-mono text-sm text-fg/60"
-            >
-              <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              </span>
-              {t(ui.greeting)} {profile.fullName} — HCMUS · BIMLab
-            </motion.div>
+    <section id="top" ref={ref} className={reduce ? 'relative' : 'relative h-[300vh]'}>
+      <div className="sticky top-0 flex h-svh items-center overflow-hidden px-6 md:px-12">
+        <motion.div ref={contentRef} style={{ scale: zoom, transformOrigin: origin }} className="relative mx-auto w-full max-w-7xl">
+          {ready && (
+            <>
+              <motion.div style={{ opacity: others, y: othersY }}>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, ease }}
+                  className="mb-6 flex items-center gap-3 font-mono text-sm text-fg/60"
+                >
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  </span>
+                  {t(ui.greeting)} {profile.fullName} — HCMUS · BIMLab
+                </motion.div>
+              </motion.div>
 
-            <h1 className="text-[22vw] font-bold leading-[0.85] tracking-tighter md:text-[15vw]">
-              <SplitText text={profile.name.toUpperCase()} delay={0.1} stagger={0.08} />
-              <motion.span
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.6, type: 'spring', stiffness: 200 }}
-                className="inline-block text-accent"
-              >
-                .
-              </motion.span>
-            </h1>
+              <h1 className="text-[22vw] font-bold leading-[0.85] tracking-tighter md:text-[15vw]">
+                <motion.span style={{ opacity: nameOpacity }} className="inline-block">
+                  <SplitText text={profile.name.toUpperCase()} delay={0.1} stagger={0.08} />
+                </motion.span>
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.6, type: 'spring', stiffness: 200 }}
+                  className="ml-[0.04em] inline-block"
+                  aria-label="."
+                >
+                  <motion.span
+                    ref={dotRef}
+                    style={{ scale: dotScale, opacity: dotOpacity }}
+                    className="block h-[0.15em] w-[0.15em] rounded-full bg-accent will-change-transform"
+                  />
+                </motion.span>
+              </h1>
 
-            <div className="mt-8 flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+              <motion.div style={{ opacity: others, y: othersY }} className="mt-8 flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
               <div className="max-w-xl">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -192,26 +247,37 @@ export function Hero({ ready }) {
               >
                 <CircleBadge />
               </motion.div>
-            </div>
+            </motion.div>
           </>
         )}
-      </motion.div>
+        </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: ready ? 1 : 0 }}
-        transition={{ delay: 1.4 }}
-        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-xs text-fg/40"
-      >
-        SCROLL
-        <div className="h-12 w-px overflow-hidden bg-fg/10">
+        <motion.div
+          style={{ opacity: introOpacity, scale: introScale }}
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-on-accent"
+        >
+          <div className="font-mono text-sm uppercase tracking-[0.3em] opacity-70">{t(ui.aboutLabel)}</div>
+          <div className="mt-4 text-6xl font-bold tracking-tighter md:text-8xl">{t(ui.zoomTitle)}</div>
+        </motion.div>
+
+        <motion.div style={{ opacity: hint }} className="absolute bottom-8 left-1/2 -translate-x-1/2">
           <motion.div
-            className="h-1/2 w-full bg-fg"
-            animate={{ y: ['-100%', '200%'] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </div>
-      </motion.div>
+            initial={{ opacity: 0 }}
+            animate={{ opacity: ready ? 1 : 0 }}
+            transition={{ delay: 1.4 }}
+            className="flex flex-col items-center gap-2 font-mono text-xs text-fg/40"
+          >
+            SCROLL
+            <div className="h-12 w-px overflow-hidden bg-fg/10">
+              <motion.div
+                className="h-1/2 w-full bg-fg"
+                animate={{ y: ['-100%', '200%'] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
     </section>
   )
 }

@@ -11,7 +11,12 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.style.overflow = loading ? 'hidden' : ''
-    if (loading) window.scrollTo(0, 0)
+    if (loading) {
+      window.scrollTo(0, 0)
+      window.__lenis?.stop()
+    } else {
+      window.__lenis?.start()
+    }
   }, [loading])
 
   return (
